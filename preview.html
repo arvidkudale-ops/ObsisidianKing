@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>art preview</title>
+<style>body{background:#2a3a30;margin:0;color:#fff;font:12px monospace}canvas{image-rendering:pixelated;display:block}</style></head>
+<body>
+<canvas id="c"></canvas>
+<script src="js/core.js"></script>
+<script src="js/font.js"></script>
+<script src="js/art/pixel.js"></script>
+<script src="js/art/characters.js"></script>
+<script src="js/art/portraits.js"></script>
+<script src="js/art/props.js"></script>
+<script>
+(function(){
+  const G = window.G, S = G.Sprites;
+  const q = new URLSearchParams(location.search);
+  const page = q.get('p') || 'chars', Z = Number(q.get('z')) || 4;
+  const W = Math.floor(1400 / Z), H = Math.floor(900 / Z);
+  const buf = G.canvas(W, H), g = buf.g;
+  g.fillStyle = q.get('bg') || '#35783a'; g.fillRect(0, 0, W, H);
+  let x = 4, y = 4, rowH = 0, skip = Number(q.get('skip')) || 0;
+  function put(img, label){
+    if (skip-- > 0) return;
+    if (x + img.width + 4 > W) { x = 4; y += rowH + 12; rowH = 0; }
+    g.drawImage(img, x, y);
+    if (label) G.Font.draw(g, label, x, y + img.height + 1, '#fff');
+    x += Math.max(img.width, label ? G.Font.width(label) : 0) + 6; rowH = Math.max(rowH, img.height);
+  }
+  if (page === 'chars') {
+    ['down','up','right','left'].forEach(d => S.knight[d].forEach((f,i) => put(f, d[0]+i)));
+    put(S.knight.dead, 'dead');
+    S.slime.forEach(f => put(f, 'slime'));
+    S.goblin.forEach(f => put(f, 'gob')); S.goblinSpear.forEach(f => put(f)); S.goblinSling.forEach(f => put(f));
+    S.skeleton.forEach(f => put(f, 'skel')); S.guard.forEach(f => put(f, 'guard')); S.oknight.forEach(f => put(f, 'okn'));
+    S.wraith.forEach(f => put(f, 'wraith'));
+    put(S.guardian.awake, 'guardian'); put(S.guardian.asleep); put(S.guardian.rage);
+    put(S.king.body, 'king'); put(S.king.dim);
+    for (const k in S.items) put(S.items[k], k);
+    for (const k in S.weapons) { [0, 3, 6, 9, 15, 21].forEach(i => { const w = S.weapons[k]; put(w.frames[Math.floor(i / 24 * w.N)], i === 0 ? k : ''); }); }
+    for (const k in G.Portraits) put(G.Portraits[k], k.slice(0, 6));
+    G.Font.draw(g, 'The quick brown fox jumps over the lazy dog. 0123456789', 4, H - 40, '#fff');
+    G.Font.draw(g, 'THE CURSE OF THE OBSIDIAN KING! "Legends..." (yes?) it\'s; a-b, 50%', 4, H - 28, '#ffe36e');
+    G.Font.draw(g, 'THE KINGDOM IS FREE', 4, H - 16, '#ecd0ff', { scale: 1, outline: '#2e1a54' });
+  } else {
+    const names = Object.keys(G.Props.defs);
+    G.Props.makeLog(5); G.Props.makeBridge(7, 2, 5);
+    Object.keys(G.Props.defs).forEach(n => { const d = G.Props.defs[n]; (d.frames ? d.frames.slice(0, 2) : [d.img]).forEach((f, i) => put(f, i ? '' : n.slice(0, 9))); });
+  }
+  const c = document.getElementById('c'); c.width = W * Z; c.height = H * Z;
+  const ctx = c.getContext('2d'); ctx.imageSmoothingEnabled = false; ctx.drawImage(buf, 0, 0, W * Z, H * Z);
+})();
+</script>
+</body></html>

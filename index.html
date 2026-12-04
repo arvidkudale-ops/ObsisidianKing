@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The Curse of the Obsidian King</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" width="480" height="270"></canvas>
+  <div id="loading">
+    <div class="box">
+      <div class="title">THE CURSE OF THE OBSIDIAN KING</div>
+      <div class="bar"><div id="loadfill"></div></div>
+      <div id="loadtext">Painting the kingdom...</div>
+    </div>
+  </div>
+  <noscript>This game needs JavaScript.</noscript>
+
+  <!-- Engine -->
+  <script src="js/core.js"></script>
+  <script src="js/font.js"></script>
+  <!-- Original pixel art, generated in code -->
+  <script src="js/art/pixel.js"></script>
+  <script src="js/art/characters.js"></script>
+  <script src="js/art/portraits.js"></script>
+  <script src="js/art/props.js"></script>
+  <script src="js/art/terrain.js"></script>
+  <!-- Systems -->
+  <script src="js/audio.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/world.js"></script>
+  <script src="js/entities.js"></script>
+  <script src="js/enemies.js"></script>
+  <script src="js/boss.js"></script>
+  <script src="js/dialogue.js"></script>
+  <script src="js/ui.js"></script>
+  <!-- World -->
+  <script src="js/maps/kit.js"></script>
+  <script src="js/maps/jungle.js"></script>
+  <script src="js/maps/gate.js"></script>
+  <script src="js/maps/castle.js"></script>
+  <script src="js/maps/throne.js"></script>
+  <script src="game.js"></script>
+  <script>
+    window.addEventListener('load', function () {
+      try { G.boot(); }
+      catch (e) {
+        console.error(e);
+        document.getElementById('loadtext').textContent = 'Something went wrong while starting the game: ' + e.message;
+      }
+    });
+  </script>
+</body>
+</html>
